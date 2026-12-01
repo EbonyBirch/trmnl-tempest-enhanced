@@ -97,4 +97,4 @@ custom_fields:
   default: show
 name: Tempest Enhanced
 description: Your Tempest weather, enhanced
-refresh_interval: 30
+refresh_interval: 15
