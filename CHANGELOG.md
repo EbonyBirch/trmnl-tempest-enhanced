@@ -1,8 +1,21 @@
 # Development history and review fixes
 
-This document records the releases, technical fixes, and review findings that led to **Tempest Enhanced v0.40.0**. Entries are listed **newest first**.
+This document records the releases, technical fixes, and review findings that led to **Tempest Enhanced v0.41.0**. Entries are listed **newest first**.
 
 Older release-candidate notes are preserved for historical reference. Their instructions to rerun checks, warnings about incomplete validation, and descriptions of previous behavior reflect the state of those particular builds—not outstanding requirements or the behavior of the stable release. For current features and installation instructions, see [README.md](README.md).
+
+## v0.41.0
+
+Full-screen negative current temperatures were refined after testing on both TRMNL OG and TRMNL X.
+
+Changes:
+
+- Negative temperatures use separate elements for the minus sign, numeric value and degree sign, allowing the digits to remain larger without overcrowding the available space.
+- OG and X landscape use independently tuned sizes and degree-sign positioning.
+- Two-digit and larger negative values retain substantially more of the available display area than the previous uniform-size treatment.
+- The behavior was visually tested with representative values including `-12°`, `-33°` and the deliberately difficult `-47°` case.
+- X portrait retains its previous temperature rendering.
+- Partial/mashup layouts are unchanged.
 
 ## v0.40.0 — Initial stable release (2026-10-28)
 
