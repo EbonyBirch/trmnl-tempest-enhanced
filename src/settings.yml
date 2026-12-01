@@ -95,6 +95,6 @@ custom_fields:
   - Hide in horizontal half only: hide_half_horizontal
   - Hide in quadrant only: hide_quadrant
   default: show
-name: Tempest Enhanced - Kaskady
+name: Tempest Enhanced - Kaskady (org)
 description: Your Tempest weather, enhanced
 refresh_interval: 30
