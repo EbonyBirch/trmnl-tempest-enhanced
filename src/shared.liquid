@@ -136,6 +136,12 @@
 {%- assign main_temperature_chars = main_temperature | append: '' | size -%}
 {%- assign main_temperature_class = 'value--xxxlarge' -%}
 {%- assign main_temperature_lg_class = 'lg:value--giga' -%}
+{%- assign main_temperature_split = false -%}
+{%- assign main_temperature_number_class = main_temperature_class -%}
+{%- assign main_temperature_number_lg_class = main_temperature_lg_class -%}
+{%- assign main_temperature_affix_class = main_temperature_class -%}
+{%- assign main_temperature_minus_lg_class = main_temperature_lg_class -%}
+{%- assign main_temperature_degree_lg_class = main_temperature_lg_class -%}
 
 {%- if main_temperature >= 100 or main_temperature <= -10 -%}
   {%- assign main_temperature_class = 'value--xxlarge' -%}
@@ -145,6 +151,24 @@
   {%- assign main_temperature_lg_class = 'lg:value--xxxlarge' -%}
 {%- elsif main_temperature >= 10 or main_temperature < 0 -%}
   {%- assign main_temperature_lg_class = 'lg:value--mega' -%}
+{%- endif -%}
+
+{%- if main_temperature < 0 -%}
+  {%- assign main_temperature_split = true -%}
+  {%- assign main_temperature_abs = main_temperature | abs -%}
+  {%- if main_temperature >= -9 -%}
+    {%- assign main_temperature_affix_class = 'value--xxxlarge' -%}
+    {%- assign main_temperature_number_class = 'value--mega' -%}
+    {%- assign main_temperature_number_lg_class = 'lg:value--tera' -%}
+    {%- assign main_temperature_minus_lg_class = 'lg:value--giga' -%}
+    {%- assign main_temperature_degree_lg_class = 'lg:value--giga' -%}
+  {%- else -%}
+    {%- assign main_temperature_affix_class = 'value--xxlarge' -%}
+    {%- assign main_temperature_number_class = 'value--xxxlarge' -%}
+    {%- assign main_temperature_number_lg_class = 'lg:value--giga' -%}
+    {%- assign main_temperature_minus_lg_class = 'lg:value--xxlarge' -%}
+    {%- assign main_temperature_degree_lg_class = 'lg:value--xxxlarge' -%}
+  {%- endif -%}
 {%- endif -%}
 
 {%- assign current_conditions = w.right_now_conditions | default: w.forecast.right_now.conditions -%}

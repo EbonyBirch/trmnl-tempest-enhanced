@@ -24,8 +24,13 @@
 .tempest-responsive-spans .weather-icon-cell { position: relative; }
 .tempest-responsive-spans .weather-icon-info { position: absolute;left: 0;right: 0;bottom: 0;width: 100%; }
 .tempest-responsive-spans .top-middle-column { margin-left: -5px;margin-right: -5px;width: calc(100% + 10px); }
+.tempest-responsive-spans .main-temperature-degree { transform:translateY(-0.15em); }
+.tempest-responsive-spans .main-temperature-portrait-fallback { display:none; }
 .tempest-responsive-spans .pressure-trend-arrow { margin-left: auto;transform: translateX(4px); }
 @media (min-width: 1200px) {
+    .tempest-responsive-spans .main-temperature-degree {
+      transform:translateY(-0.28em);
+    }
     .tempest-responsive-spans .pressure-trend-arrow {
       transform: none;
     }
@@ -38,6 +43,8 @@
 .screen--lg.screen--portrait .tempest-responsive-spans .top-middle-column > .item { width:100%; }
 .screen--lg.screen--portrait .tempest-responsive-spans .top-middle-column > .item > .content { display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:center;column-gap:12px;width:100%;min-width:0; }
 .screen--lg.screen--portrait .tempest-responsive-spans .te-current-temperature { grid-column:1;min-width:0; }
+.screen--lg.screen--portrait .tempest-responsive-spans .main-temperature-split { display:none !important; }
+.screen--lg.screen--portrait .tempest-responsive-spans .main-temperature-portrait-fallback { display:block !important; }
 .screen--lg.screen--portrait .tempest-responsive-spans .te-sun-times { grid-column:2;grid-row:1;align-self:end; }
 .screen--lg.screen--portrait .tempest-responsive-spans .te-wind-pressure { grid-column:2;grid-row:2;align-self:start;margin-top:8px !important; }
 .screen--lg.screen--portrait .tempest-responsive-spans .top-middle-column .te-measurements > .grid {row-gap:8px;min-width:0; }
@@ -136,7 +143,16 @@
           <div class="meta lg:portrait:hidden"></div>
           <div class="content">
             <div class="flex flex--center-x w--full te-current-temperature">
-              <span data-temperature-chars="{{ main_temperature_chars }}" class="value {{ main_temperature_class }} {{ main_temperature_lg_class }} w--full text--center">{{ main_temperature }}°</span>
+              {% if main_temperature_split %}
+                <div data-temperature-chars="{{ main_temperature_chars }}" class="main-temperature-split flex flex--row flex--center-x flex--center-y w--full">
+                  <span class="value {{ main_temperature_affix_class }} {{ main_temperature_minus_lg_class }}">-</span>
+                  <span class="value {{ main_temperature_number_class }} {{ main_temperature_number_lg_class }}">{{ main_temperature_abs }}</span>
+                  <span class="value {{ main_temperature_affix_class }} {{ main_temperature_degree_lg_class }} main-temperature-degree">°</span>
+                </div>
+                <span data-temperature-chars="{{ main_temperature_chars }}" class="main-temperature-portrait-fallback value {{ main_temperature_class }} {{ main_temperature_lg_class }} w--full text--center">{{ main_temperature }}°</span>
+              {% else %}
+                <span data-temperature-chars="{{ main_temperature_chars }}" class="value {{ main_temperature_class }} {{ main_temperature_lg_class }} w--full text--center">{{ main_temperature }}°</span>
+              {% endif %}
             </div>
             <div class="te-measurements">
             <div class="grid grid--cols-12 lg:portrait:grid--cols-1 w--full te-sun-times">
