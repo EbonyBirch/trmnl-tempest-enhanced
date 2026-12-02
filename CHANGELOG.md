@@ -1,10 +1,35 @@
 # Development history and review fixes
 
-This document records the releases, technical fixes, and review findings that led to **Tempest Enhanced v0.41.0**. Entries are listed **newest first**.
+This document records Tempest Enhanced releases, technical fixes, and historical review findings. Entries are listed **newest first**.
 
 Older release-candidate notes are preserved for historical reference. Their instructions to rerun checks, warnings about incomplete validation, and descriptions of previous behavior reflect the state of those particular builds—not outstanding requirements or the behavior of the stable release. For current features and installation instructions, see [README.md](README.md).
 
-## v0.41.0
+## v0.42.0 — Responsive typography and review refinements (2026-12-02)
+
+**Source baseline:** v0.42.0-RC7. All four layout templates are unchanged from RC7; the release removes the temporary debugging settings and synthetic temperature overrides.
+
+### Full-screen layouts
+
+- Replaced custom split-temperature visibility rules with native `lg:portrait:hidden` and `hidden lg:portrait:block` utilities, as suggested during Recipe review.
+- Refined landscape current-temperature vertical centering and enlarged three-digit positive temperatures with a smaller degree sign.
+- Restored a more balanced `xxxlarge` digit size for OG single-digit negative temperatures and adjusted the degree position for that range. Retained the previously tuned two-digit negative-temperature treatment.
+- X portrait: widened the precipitation column and kept precipitation amounts and their units together.
+- Retained independent automatic fitting for forecast min/max values to accommodate different temperature widths.
+
+### Partial layouts
+
+- Improved X-specific responsive typography on half-horizontal, half-vertical and quadrant views using Framework value, title and label classes.
+- Half-horizontal: improved OG temperature sizing, weather-description wrapping and icon spacing; aligned wind with sunset. Enlarged the X landscape current-weather icon and refined secondary readings. On X portrait, placed secondary values above their labels and adjusted supplementary-reading spacing.
+- Half-vertical: enlarged the OG current-weather icon and temperature; refined X secondary readings and landscape precipitation formatting. On X portrait, improved section spacing and allowed forecast temperature pairs to expand leftward instead of clipping.
+- Quadrant: enlarged OG current temperature, refined X weather-description wrapping and forecast typography, separated overlapping X landscape secondary readings, and tuned portrait secondary and optional-reading sizes.
+
+### Data, compatibility and validation
+
+- Current, secondary and forecast temperatures are sourced from the native Tempest plugin. Removed all RC temperature overrides and their selector; no synthetic weather values are included in the production plugin.
+- Retained pressure conversions and trend handling, translations, optional solar/lightning readings, footer controls, source selection and the 15-minute refresh interval.
+- The maintainer visually evaluated RC builds on OG and X, including portrait and synthetic extreme temperatures. Independent forecast text fitting remains intentionally enabled; glyph heights may differ slightly. Final publication remains subject to TRMNL review.
+
+## v0.41.0 — Negative temperature typography refinement (2026-12-01)
 
 Full-screen negative current temperatures were refined after testing on both TRMNL OG and TRMNL X.
 
@@ -16,6 +41,9 @@ Changes:
 - The behavior was visually tested with representative values including `-12°`, `-33°` and the deliberately difficult `-47°` case.
 - X portrait retains its previous temperature rendering.
 - Partial/mashup layouts are unchanged.
+- Live Tempest values remain the only temperature source; no test or synthetic values are included in the release.
+
+No changes were made to pressure, lightning, solar-radiation, localization, source selection or forecast-data logic.
 
 ## v0.40.0 — Initial stable release (2026-10-28)
 

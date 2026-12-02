@@ -40,6 +40,7 @@
 .te-partial:where(.te-quadrant) .te-precip { display:flex;flex-direction:column;gap:3px; }
 .te-quadrant .te-weather { width:192.0px;height:192.0px; }
 .te-quadrant .te-primary-metric { flex-direction:row;align-items:baseline; }
+.te-quadrant .te-primary-pair { display:contents; }
 .te-quadrant .te-icon { width:16px;height:16px; }
 .te-quadrant .te-metrics { gap:4px 10px; }
 .te-quadrant .te-day { padding:5px 0;gap:3px 8px; }
@@ -64,8 +65,8 @@
 .screen--md .layout.te-quadrant { grid-template-columns:1.6fr 1fr 1fr 1fr;gap:3px 5px; }
 .screen--md .te-quadrant .te-current { grid-row:1; }
 .screen--md .te-quadrant .te-metrics, .screen--md .te-quadrant .te-sun { display:contents; }
-.screen--md .te-quadrant .te-metrics > .te-metric:nth-child(3) { grid-column:1;grid-row:3; }
-.screen--md .te-quadrant .te-metrics > .te-metric:nth-child(4) { grid-column:2;grid-row:3; }
+.screen--md .te-quadrant .te-metrics > .te-pressure { grid-column:1;grid-row:3; }
+.screen--md .te-quadrant .te-metrics > .te-wind { grid-column:2;grid-row:3; }
 .screen--md .te-quadrant .te-sun > .te-metric:nth-child(1) { grid-column:3;grid-row:3; }
 .screen--md .te-quadrant .te-sun > .te-metric:nth-child(2) { grid-column:4;grid-row:3; }
 .screen--md .te-quadrant .te-extra { grid-column:1 / -1;grid-row:4; }
@@ -125,13 +126,16 @@
 
 /* X landscape quarter: primary readings occupy the spare right side of the header. */
 .screen--lg:not(.screen--portrait) .layout.te-quadrant { grid-template-columns:repeat(4,minmax(0,1fr)); column-gap:12px; }
-.screen--lg:not(.screen--portrait) .te-quadrant .te-current { grid-column:1 / 3; grid-row:1; min-height:112px; }
+.screen--lg:not(.screen--portrait) .te-quadrant .te-current { grid-column:1 / -1; grid-row:1; min-height:112px;justify-self:start; }
 .screen--lg:not(.screen--portrait) .te-quadrant .te-metrics { display:contents; }
-.screen--lg:not(.screen--portrait) .te-quadrant .te-primary-metric { grid-column:3 / 5; grid-row:1; justify-self:end; width:70%; max-width:100%; flex-direction:column-reverse; align-items:flex-start; justify-content:flex-start; gap:2px; }
-.screen--lg:not(.screen--portrait) .te-quadrant .te-primary-metric:nth-child(1) { align-self:start; }
-.screen--lg:not(.screen--portrait) .te-quadrant .te-primary-metric:nth-child(2) { align-self:end; }
-.screen--lg:not(.screen--portrait) .te-quadrant .te-metrics > .te-metric:nth-child(3) { grid-column:1 / 3; grid-row:2; }
-.screen--lg:not(.screen--portrait) .te-quadrant .te-metrics > .te-metric:nth-child(4) { grid-column:3 / 5; grid-row:2; }
+.screen--lg:not(.screen--portrait) .te-quadrant .te-primary-pair { display:flex;flex-direction:column;grid-column:3 / 5;grid-row:1;justify-self:end;align-self:center;width:70%;max-width:100%;gap:4px; }
+.screen--lg:not(.screen--portrait) .te-quadrant .te-primary-metric { width:100%;flex-direction:column-reverse;align-items:flex-start;justify-content:flex-start;gap:2px; }
+.screen--lg:not(.screen--portrait) .te-quadrant .te-current { width:62%; }
+.screen--lg .te-quadrant .te-condition-wrap { white-space:normal;overflow-wrap:break-word;word-break:normal;width:100%;max-width:100%; }
+.screen--lg .te-quadrant .te-day { grid-template-columns:max-content minmax(0,1fr); }
+.screen--lg .te-quadrant .te-day-temp { justify-self:stretch;min-width:0;text-align:right; }
+.screen--lg:not(.screen--portrait) .te-quadrant .te-metrics > .te-pressure { grid-column:1 / 3; grid-row:2; }
+.screen--lg:not(.screen--portrait) .te-quadrant .te-metrics > .te-wind { grid-column:3 / 5; grid-row:2; }
 .screen--lg:not(.screen--portrait) .te-quadrant .te-sun { grid-column:1 / -1; grid-row:3; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:12px; }
 .screen--lg:not(.screen--portrait) .te-quadrant .te-extra { grid-column:1 / -1; grid-row:4; }
 .screen--lg:not(.screen--portrait) .te-quadrant .te-forecast { grid-column:1 / -1; grid-row:5; }
@@ -145,6 +149,12 @@
 .screen--md .te-quadrant .te-count-space { display:none; }
 /* X landscape forecasts: precipitation follows UV on its own line. */
 .screen--lg:not(.screen--portrait) .te-quadrant .te-day-detail { flex-direction:column;align-items:flex-start;row-gap:4px; }
+
+/* RC4: X portrait quadrant refinements */
+.screen--lg.screen--portrait .te-quadrant .te-primary-metric > strong {
+  line-height:1;
+}
+
 </style>
 {% if w.temperature == blank %}
 <div class="layout layout--col te-partial te-quadrant{{ te_footer_classes }}">
@@ -155,15 +165,17 @@
 <div class="layout te-partial te-quadrant{{ te_footer_classes }}">
  <div class="te-current">
   <img class="te-weather" src="{{ w.weather_image }}" alt="{{ i18n_conditions }}">
-  <span data-temperature-chars="{{ main_temperature | append: '' | size }}" class="te-temp{% if main_temperature >= 100 or main_temperature <= -10 %} te-temp-wide{% endif %} value {% if main_temperature >= 100 or main_temperature <= -10 %}value--base lg:value--base{% elsif main_temperature >= 10 or main_temperature < 0 %}value--large lg:value--large{% else %}value--large lg:value--xlarge{% endif %}">{{ main_temperature }}°</span>
-  <span class="te-condition te-condition-fit lg:portrait:hidden label label--small lg:label--base" data-value-fit="true">{{ current_conditions }}</span>
-  <span class="te-condition te-condition-wrap hidden lg:portrait:block label label--small lg:label--base">{{ current_conditions }}</span>
+  <span data-temperature-chars="{{ main_temperature | append: '' | size }}" class="te-temp{% if main_temperature >= 100 or main_temperature <= -10 %} te-temp-wide{% endif %} value {% if main_temperature >= 100 or main_temperature <= -10 %}value--xlarge lg:value--large{% elsif main_temperature >= 10 or main_temperature < 0 %}value--xxlarge lg:value--xlarge{% else %}value--xxlarge lg:value--xxlarge{% endif %}">{{ main_temperature }}°</span>
+  <span class="te-condition te-condition-fit lg:hidden label label--small lg:label--large" data-value-fit="true">{{ current_conditions }}</span>
+  <span class="te-condition te-condition-wrap hidden lg:block label label--small lg:label--large">{{ current_conditions }}</span>
  </div>
  <div class="te-metrics grid grid--cols-2">
-  <div class="te-metric flex flex--center-y te-primary-metric label label--small lg:label--base"><span>{{ secondary_temperature_label }}</span><strong class="te-number value value--small lg:value--small lg:portrait:value--small">{{ secondary_temperature_value | round }}°</strong></div>
-  <div class="te-metric flex flex--center-y te-primary-metric label label--small lg:label--base"><span>{{ i18n_humidity }}</span><strong class="te-number value value--small lg:value--small lg:portrait:value--small">{{ w.humidity }}%</strong></div>
-  <div class="te-metric flex flex--center-y label label--small lg:label--base"><img class="te-icon" src="https://trmnl.com/images/plugins/weather/wi-barometer.svg" alt="{{ i18n_pressure }}"><span class="te-number">{{ current_pressure }} {{ pressure_units }}</span>{% if pressure_trend_icon != blank %}<img class="te-icon" src="{{ pressure_trend_icon }}" alt="{{ pressure_trend_alt }}">{% endif %}</div>
-  <div class="te-metric flex flex--center-y label label--small lg:label--base"><img class="te-icon" src="https://tempestwx.com/images/Updated/wind-arrow-{{ w.forecast.right_now.wind.direction_cardinal | downcase }}.svg" alt="{{ i18n_wind_direction }}"><span class="te-number">{{ w.forecast.right_now.wind.gust }} {{ w.forecast.right_now.wind.units }}</span></div>
+  <div class="te-primary-pair">
+  <div class="te-metric flex flex--center-y te-primary-metric label label--small lg:label--large"><span>{{ secondary_temperature_label }}</span><strong class="te-number value value--small lg:value--small lg:portrait:value--small">{{ secondary_temperature_value | round }}°</strong></div>
+  <div class="te-metric flex flex--center-y te-primary-metric label label--small lg:label--large"><span>{{ i18n_humidity }}</span><strong class="te-number value value--small lg:value--small lg:portrait:value--small">{{ w.humidity }}%</strong></div>
+  </div>
+  <div class="te-metric te-pressure flex flex--center-y label label--small lg:label--base"><img class="te-icon" src="https://trmnl.com/images/plugins/weather/wi-barometer.svg" alt="{{ i18n_pressure }}"><span class="te-number">{{ current_pressure }} {{ pressure_units }}</span>{% if pressure_trend_icon != blank %}<img class="te-icon" src="{{ pressure_trend_icon }}" alt="{{ pressure_trend_alt }}">{% endif %}</div>
+  <div class="te-metric te-wind flex flex--center-y label label--small lg:label--base"><img class="te-icon" src="https://tempestwx.com/images/Updated/wind-arrow-{{ w.forecast.right_now.wind.direction_cardinal | downcase }}.svg" alt="{{ i18n_wind_direction }}"><span class="te-number">{{ w.forecast.right_now.wind.gust }} {{ w.forecast.right_now.wind.units }}</span></div>
  </div>
  <div class="te-sun grid grid--cols-2">
   <span class="te-metric flex flex--center-y label label--small lg:label--base"><img class="te-icon" src="https://trmnl.com/images/plugins/weather/wi-sunrise.svg" alt="{{ i18n_sunrise }}">{{ w.forecast.right_now.sunrise }}</span>
@@ -171,24 +183,26 @@
  </div>
  {% if information_below_weather_icon == 'both' %}
  {% if solar_available or lightning_available %}
- <div class="te-extra te-extra-both label label--small lg:label--base">
+ <div class="te-extra te-extra-both label label--small lg:label--large lg:portrait:label--base">
  {% if solar_available %}<span class="te-extra-reading te-solar-reading"><img class="te-icon" src="https://trmnl.com/images/plugins/weather/wi-day-sunny.svg" alt="{{ i18n_solar_radiation }}"><span>{% if solar_radiation != blank %}{{ solar_radiation | round }}{% else %}—{% endif %} W/m² ({% if current_brightness != blank %}{{ current_brightness | round }}{% else %}—{% endif %} lux)</span></span>{% endif %}
  {% if lightning_available %}<span class="te-extra-reading te-lightning-reading"><img class="te-icon" src="https://trmnl.com/images/plugins/weather/wi-lightning.svg" alt="{{ i18n_lightning }}"><span>{{ lightning_last_time }} @ {{ lightning_last_distance }} {{ lightning_distance_units }} ({{ lightning_count_1h }}<span class="te-count-space"> </span>/<span class="te-count-space"> </span>{{ lightning_count_3h }})</span></span>{% endif %}
  </div>
  {% endif %}
  {% else %}
  {% if information_below_weather_icon == 'lightning' and lightning_available %}
- <div class="te-extra label label--small lg:label--base"><img class="te-icon" src="https://trmnl.com/images/plugins/weather/wi-lightning.svg" alt="{{ i18n_lightning }}"><span>{{ lightning_last_time }} @ {{ lightning_last_distance }} {{ lightning_distance_units }} ({{ lightning_count_1h }}<span class="te-count-space"> </span>/<span class="te-count-space"> </span>{{ lightning_count_3h }})</span></div>
+ <div class="te-extra label label--small lg:label--large lg:portrait:label--base"><img class="te-icon" src="https://trmnl.com/images/plugins/weather/wi-lightning.svg" alt="{{ i18n_lightning }}"><span>{{ lightning_last_time }} @ {{ lightning_last_distance }} {{ lightning_distance_units }} ({{ lightning_count_1h }}<span class="te-count-space"> </span>/<span class="te-count-space"> </span>{{ lightning_count_3h }})</span></div>
  {% elsif information_below_weather_icon == 'solar' and solar_available %}
- <div class="te-extra label label--small lg:label--base"><img class="te-icon" src="https://trmnl.com/images/plugins/weather/wi-day-sunny.svg" alt="{{ i18n_solar_radiation }}"><span>{% if solar_radiation != blank %}{{ solar_radiation | round }}{% else %}—{% endif %} W/m² ({% if current_brightness != blank %}{{ current_brightness | round }}{% else %}—{% endif %} lux)</span></div>
+ <div class="te-extra label label--small lg:label--large lg:portrait:label--base"><img class="te-icon" src="https://trmnl.com/images/plugins/weather/wi-day-sunny.svg" alt="{{ i18n_solar_radiation }}"><span>{% if solar_radiation != blank %}{{ solar_radiation | round }}{% else %}—{% endif %} W/m² ({% if current_brightness != blank %}{{ current_brightness | round }}{% else %}—{% endif %} lux)</span></div>
  {% endif %}
  {% endif %}
  <div class="te-forecast te-forecast-row">
 <div class="te-day">
- <strong class="te-day-title title title--small lg:title--base">{{ today_label }}</strong>
- <span class="te-number te-day-temp text--right value value--xxsmall lg:value--small">{{ w.forecast.today.mintemp | round }}° / {{ w.forecast.today.maxtemp | round }}°</span>
+ <strong class="te-day-title title title--small lg:title--large">{{ today_label }}</strong>
+ {%- assign te_forecast_min_num = te_today_min -%}
+ {%- assign te_forecast_max_num = te_today_max -%}
+ <span class="te-number te-day-temp text--right value value--xxsmall {% if te_forecast_min_num < 0 or te_forecast_max_num < 0 %}lg:value--small{% else %}lg:value--base{% endif %}">{{ te_forecast_min_num }}° / {{ te_forecast_max_num }}°</span>
  <span class="te-day-condition hidden lg:visible label label--small lg:label--base">{{ today_conditions }}</span>
- <div class="te-day-detail label label--small lg:label--base">
+ <div class="te-day-detail label label--small lg:label--base lg:portrait:label--large">
   <span class="te-number">{{ i18n_uv_short }} {{ w.forecast.today.uv_index }}</span>
 <span class="te-precip"><span class="te-precip-label">{{ i18n_precipitation }}</span><span class="te-number">{{ w.forecast.today.precip.probability }}%</span>{% if w.forecast.today.precip.amount != blank %}<span class="te-number te-amount">{{ w.forecast.today.precip.amount | round: 1 }} {{ w.forecast.today.precip.units }}</span>{% endif %}</span>
  </div>
@@ -196,10 +210,12 @@
 <div class="te-day">
 <div class="divider--h te-day-separator hidden lg:portrait:visible" aria-hidden="true"></div>
 <div class="divider--v te-day-separator lg:portrait:hidden" aria-hidden="true"></div>
- <strong class="te-day-title title title--small lg:title--base">{{ tomorrow_label }}</strong>
- <span class="te-number te-day-temp text--right value value--xxsmall lg:value--small">{{ w.forecast.tomorrow.mintemp | round }}° / {{ w.forecast.tomorrow.maxtemp | round }}°</span>
+ <strong class="te-day-title title title--small lg:title--large">{{ tomorrow_label }}</strong>
+ {%- assign te_forecast_min_num = te_tomorrow_min -%}
+ {%- assign te_forecast_max_num = te_tomorrow_max -%}
+ <span class="te-number te-day-temp text--right value value--xxsmall {% if te_forecast_min_num < 0 or te_forecast_max_num < 0 %}lg:value--small{% else %}lg:value--base{% endif %}">{{ te_forecast_min_num }}° / {{ te_forecast_max_num }}°</span>
  <span class="te-day-condition hidden lg:visible label label--small lg:label--base">{{ tomorrow_conditions }}</span>
- <div class="te-day-detail label label--small lg:label--base">
+ <div class="te-day-detail label label--small lg:label--base lg:portrait:label--large">
   <span class="te-number">{{ i18n_uv_short }} {{ w.forecast.tomorrow.uv_index }}</span>
 <span class="te-precip"><span class="te-precip-label">{{ i18n_precipitation }}</span><span class="te-number">{{ w.forecast.tomorrow.precip.probability }}%</span>{% if w.forecast.tomorrow.precip.amount != blank %}<span class="te-number te-amount">{{ w.forecast.tomorrow.precip.amount | round: 1 }} {{ w.forecast.tomorrow.precip.units }}</span>{% endif %}</span>
  </div>

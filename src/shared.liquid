@@ -133,6 +133,10 @@
     {%- assign pressure_trend_alt = i18n_pressure_steady -%}
 {%- endcase -%}
 {%- assign main_temperature = w.temperature | round -%}
+{%- assign te_today_min = w.forecast.today.mintemp | round -%}
+{%- assign te_today_max = w.forecast.today.maxtemp | round -%}
+{%- assign te_tomorrow_min = w.forecast.tomorrow.mintemp | round -%}
+{%- assign te_tomorrow_max = w.forecast.tomorrow.maxtemp | round -%}
 {%- assign main_temperature_chars = main_temperature | append: '' | size -%}
 {%- assign main_temperature_class = 'value--xxxlarge' -%}
 {%- assign main_temperature_lg_class = 'lg:value--giga' -%}
@@ -158,7 +162,7 @@
   {%- assign main_temperature_abs = main_temperature | abs -%}
   {%- if main_temperature >= -9 -%}
     {%- assign main_temperature_affix_class = 'value--xxxlarge' -%}
-    {%- assign main_temperature_number_class = 'value--mega' -%}
+    {%- assign main_temperature_number_class = 'value--xxxlarge' -%}
     {%- assign main_temperature_number_lg_class = 'lg:value--tera' -%}
     {%- assign main_temperature_minus_lg_class = 'lg:value--giga' -%}
     {%- assign main_temperature_degree_lg_class = 'lg:value--giga' -%}

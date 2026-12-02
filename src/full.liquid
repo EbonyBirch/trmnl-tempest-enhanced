@@ -25,7 +25,7 @@
 .tempest-responsive-spans .weather-icon-info { position: absolute;left: 0;right: 0;bottom: 0;width: 100%; }
 .tempest-responsive-spans .top-middle-column { margin-left: -5px;margin-right: -5px;width: calc(100% + 10px); }
 .tempest-responsive-spans .main-temperature-degree { transform:translateY(-0.15em); }
-.tempest-responsive-spans .main-temperature-portrait-fallback { display:none; }
+.screen--md .tempest-responsive-spans .main-temperature-degree-single { transform:none; }
 .tempest-responsive-spans .pressure-trend-arrow { margin-left: auto;transform: translateX(4px); }
 @media (min-width: 1200px) {
     .tempest-responsive-spans .main-temperature-degree {
@@ -43,8 +43,6 @@
 .screen--lg.screen--portrait .tempest-responsive-spans .top-middle-column > .item { width:100%; }
 .screen--lg.screen--portrait .tempest-responsive-spans .top-middle-column > .item > .content { display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:center;column-gap:12px;width:100%;min-width:0; }
 .screen--lg.screen--portrait .tempest-responsive-spans .te-current-temperature { grid-column:1;min-width:0; }
-.screen--lg.screen--portrait .tempest-responsive-spans .main-temperature-split { display:none !important; }
-.screen--lg.screen--portrait .tempest-responsive-spans .main-temperature-portrait-fallback { display:block !important; }
 .screen--lg.screen--portrait .tempest-responsive-spans .te-sun-times { grid-column:2;grid-row:1;align-self:end; }
 .screen--lg.screen--portrait .tempest-responsive-spans .te-wind-pressure { grid-column:2;grid-row:2;align-self:start;margin-top:8px !important; }
 .screen--lg.screen--portrait .tempest-responsive-spans .top-middle-column .te-measurements > .grid {row-gap:8px;min-width:0; }
@@ -84,6 +82,28 @@
 .screen--lg.screen--portrait .tempest-responsive-spans .weather-icon-cell > img,
 .screen--lg.screen--portrait .tempest-responsive-spans .te-portrait-condition { top:-40px; }
 .screen--lg.screen--portrait .tempest-responsive-spans .te-portrait-marker { width:4px;min-width:4px;flex-basis:4px; }
+
+/* RC2: centre the current temperature in the space above the two measurement rows.
+   Keep the existing X portrait grid and negative-temperature offsets unchanged. */
+.screen--md .tempest-responsive-spans .top-middle-column,
+.screen--lg:not(.screen--portrait) .tempest-responsive-spans .top-middle-column { align-self:stretch; }
+.screen--md .tempest-responsive-spans .top-middle-column > .item,
+.screen--lg:not(.screen--portrait) .tempest-responsive-spans .top-middle-column > .item { height:100%;align-items:stretch; }
+.screen--md .tempest-responsive-spans .top-middle-column > .item > .content,
+.screen--lg:not(.screen--portrait) .tempest-responsive-spans .top-middle-column > .item > .content { display:flex;flex-direction:column;justify-content:flex-start;height:100%;min-height:0; }
+.screen--md .tempest-responsive-spans .te-current-temperature,
+.screen--lg:not(.screen--portrait) .tempest-responsive-spans .te-current-temperature { flex:1 1 0;min-height:0;align-items:center; }
+.screen--md .tempest-responsive-spans .te-measurements > .grid,
+.screen--lg:not(.screen--portrait) .tempest-responsive-spans .te-measurements > .grid { flex:0 0 auto; }
+/* Three-digit positive readings: larger digits, smaller degree glyph. */
+.tempest-responsive-spans .main-temperature-three-degree { transform:translateY(-0.15em); }
+
+/* RC6: X portrait forecast only. Transfer 0.3 of a grid track from
+   the temperature group to precipitation, preserving all other tracks. */
+.screen--lg.screen--portrait .tempest-responsive-spans .te-forecast-grid {
+  grid-template-columns:repeat(6,minmax(0,1fr)) repeat(2,minmax(0,1.15fr)) repeat(4,minmax(0,.925fr));
+}
+.screen--lg.screen--portrait .tempest-responsive-spans .te-forecast-grid .te-precip-amount { white-space:nowrap; }
 </style>
 
 {%- if w.temperature == blank -%}
@@ -144,12 +164,18 @@
           <div class="content">
             <div class="flex flex--center-x w--full te-current-temperature">
               {% if main_temperature_split %}
-                <div data-temperature-chars="{{ main_temperature_chars }}" class="main-temperature-split flex flex--row flex--center-x flex--center-y w--full">
+                <div data-temperature-chars="{{ main_temperature_chars }}" class="main-temperature-split lg:portrait:hidden flex flex--row flex--center-x flex--center-y w--full">
                   <span class="value {{ main_temperature_affix_class }} {{ main_temperature_minus_lg_class }}">-</span>
                   <span class="value {{ main_temperature_number_class }} {{ main_temperature_number_lg_class }}">{{ main_temperature_abs }}</span>
-                  <span class="value {{ main_temperature_affix_class }} {{ main_temperature_degree_lg_class }} main-temperature-degree">°</span>
+                  <span class="value {{ main_temperature_affix_class }} {{ main_temperature_degree_lg_class }} main-temperature-degree{% if main_temperature >= -9 %} main-temperature-degree-single{% endif %}">°</span>
                 </div>
-                <span data-temperature-chars="{{ main_temperature_chars }}" class="main-temperature-portrait-fallback value {{ main_temperature_class }} {{ main_temperature_lg_class }} w--full text--center">{{ main_temperature }}°</span>
+                <span data-temperature-chars="{{ main_temperature_chars }}" class="main-temperature-portrait-fallback hidden lg:portrait:block value {{ main_temperature_class }} {{ main_temperature_lg_class }} w--full text--center">{{ main_temperature }}°</span>
+              {% elsif main_temperature >= 100 and main_temperature <= 999 %}
+                <div data-temperature-chars="{{ main_temperature_chars }}" class="lg:portrait:hidden flex flex--row flex--center-x flex--center-y gap--none w--full">
+                  <span class="value value--xxxlarge lg:value--mega">{{ main_temperature }}</span>
+                  <span class="value value--xxlarge lg:value--xxxlarge main-temperature-three-degree">°</span>
+                </div>
+                <span data-temperature-chars="{{ main_temperature_chars }}" class="hidden lg:portrait:block value {{ main_temperature_class }} {{ main_temperature_lg_class }} w--full text--center">{{ main_temperature }}°</span>
               {% else %}
                 <span data-temperature-chars="{{ main_temperature_chars }}" class="value {{ main_temperature_class }} {{ main_temperature_lg_class }} w--full text--center">{{ main_temperature }}°</span>
               {% endif %}
@@ -246,7 +272,7 @@
     <!-- Forecast: native item structure/typography. Column spans use 4/2/2/4 instead of the native 3/3/3/3 split on both OG and X. Visible labels use TRMNL custom-plugin i18n via l_word. Main temperature scales responsively on lg. -->
     <div class="grid">
       <div class="col gap--large">
-        <div class="grid grid--cols-12">
+        <div class="grid grid--cols-12 te-forecast-grid">
           <div class="item col--span-4 lg:col--span-4 grow">
             <div class="meta te-portrait-marker"></div>
             <div class="icon self--center">
@@ -277,7 +303,7 @@
             <div class="content self--center">
               <span class="value value--small lg:value--base" data-value-fit="true">{{ w.forecast.today.precip.probability }}%</span>
               {% if w.forecast.today.precip.amount != blank %}
-                <span class="label lg:label--large w--full text--left">{{ w.forecast.today.precip.amount | round: 1 }} {{ w.forecast.today.precip.units }}</span>
+                <span class="label lg:label--large w--full text--left te-precip-amount">{{ w.forecast.today.precip.amount | round: 1 }} {{ w.forecast.today.precip.units }}</span>
               {% endif %}
             </div>
           </div>
@@ -290,11 +316,11 @@
               </div>
               <div class="grid grid--cols-2 grow self--center gap--medium">
                 <div class="content">
-                  <span class="value value--small lg:value--large" data-value-fit="true">{{ w.forecast.today.mintemp | round }}°</span>
+                  <span class="value value--small lg:value--large" data-value-fit="true">{{ te_today_min }}°</span>
                   <span class="label label--large lg:label--xlarge">{{ i18n_min }}</span>
                 </div>
                 <div class="content">
-                  <span class="value value--small lg:value--large" data-value-fit="true">{{ w.forecast.today.maxtemp | round }}°</span>
+                  <span class="value value--small lg:value--large" data-value-fit="true">{{ te_today_max }}°</span>
                   <span class="label label--large lg:label--xlarge">{{ i18n_max }}</span>
                 </div>
               </div>
@@ -302,7 +328,7 @@
           </div>
         </div>
 
-        <div class="grid grid--cols-12">
+        <div class="grid grid--cols-12 te-forecast-grid">
           <div class="item col--span-4 lg:col--span-4 grow">
             <div class="meta te-portrait-marker"></div>
             <div class="icon self--center">
@@ -343,11 +369,11 @@
               </div>
               <div class="grid grid--cols-2 grow self--center gap--medium">
                 <div class="content">
-                  <span class="value value--small lg:value--large" data-value-fit="true">{{ w.forecast.tomorrow.mintemp | round }}°</span>
+                  <span class="value value--small lg:value--large" data-value-fit="true">{{ te_tomorrow_min }}°</span>
                   <span class="label label--large lg:label--xlarge">{{ i18n_min }}</span>
                 </div>
                 <div class="content">
-                  <span class="value value--small lg:value--large" data-value-fit="true">{{ w.forecast.tomorrow.maxtemp | round }}°</span>
+                  <span class="value value--small lg:value--large" data-value-fit="true">{{ te_tomorrow_max }}°</span>
                   <span class="label label--large lg:label--xlarge">{{ i18n_max }}</span>
                 </div>
               </div>

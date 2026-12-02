@@ -2,8 +2,9 @@
 
 An enhanced weather display for **TRMNL OG (including OG V2) and TRMNL X**, powered by the official **Tempest Weather Station** plugin. Shows live conditions and a two-day forecast in full-screen and mashup layouts.
 
-**Latest stable release:** v0.41.0
-Refines full-screen negative-temperature typography on OG and X landscape, allowing the numeric value to remain prominent while reducing the minus and degree signs. Partial layouts and X portrait are unchanged.
+**Latest stable release:** v0.42.0
+
+Based on v0.42.0-RC7, this release improves readability on TRMNL X in landscape and portrait, refines OG partial layouts, and improves the handling of extreme temperatures and precipitation. The release uses live Tempest data only. See [CHANGELOG.md](CHANGELOG.md) for details.
 
 ## Features
 
@@ -24,19 +25,19 @@ Refines full-screen negative-temperature typography on OG and X landscape, allow
 | Half vertical | `half_vertical.liquid` | Tall current-weather and forecast panel |
 | Quadrant | `quadrant.liquid` | Compact conditions and two-day summary |
 
-All four layouts are available for OG and X. Partial views adapt to mashup slot size and include pressure, wind, sunrise/sunset, the selected secondary temperature and optional readings when available. The quadrant favors a compact day/min/max/UV/precipitation summary; forecast condition descriptions appear on X but are hidden on OG to preserve space. The full-screen X layout also supports portrait orientation.
+All four layouts are available for OG and X. Partial views adapt to mashup slot size and include pressure, wind, sunrise/sunset, the selected secondary temperature and optional readings when available. The quadrant favors a compact day/min/max/UV/precipitation summary; forecast condition descriptions appear on X but are hidden on OG to preserve space. All four X layouts support portrait orientation, with device-specific typography and spacing.
 
 ## Requirements and installation
 
 1. Configure the official **Tempest Weather Station** plugin for your station and keep it active in a playlist or mashup.
-2. Install **Tempest Enhanced** from its Recipe page, when available, or import the complete plugin ZIP as a TRMNL Private Plugin.
+2. Install **Tempest Enhanced** from its Recipe page, when available, or import the standalone plugin ZIP as a TRMNL Private Plugin. The repository stores the six plugin files under `src/`.
 3. In **Tempest data source**, choose the active native Tempest instance; set your preferred display options.
 4. Save, refresh the native Tempest plugin, then refresh Tempest Enhanced.
 5. Add its full-screen layout to a playlist or use a partial layout in a mashup.
 
 This is a **Plugin Merge** plugin: it reads the native plugin's data, requires **no separate Tempest API key**, and does not bundle a personal station/instance ID. Available readings depend on the native source. With no usable source temperature, it displays an unavailable-data message instead of `0`.
 
-For manual markup updates, copy **`shared.liquid` and all four layout templates**. TRMNL evaluates Shared before each selected view; the templates are **not self-contained**. Importing an updated ZIP as a separate Private Plugin instance can preserve your existing installation while you test it. Recipe installation behavior should be verified before public release, especially the source-instance selector.
+For manual markup updates, copy **`shared.liquid` and all four layout templates** from `src/`. TRMNL evaluates Shared before each selected view; the templates are **not self-contained**. Importing an updated ZIP as a separate Private Plugin instance can preserve your existing installation while you test it. Recipe installation behavior should be verified before public release, especially the source-instance selector.
 
 ## Settings
 
@@ -50,7 +51,7 @@ For manual markup updates, copy **`shared.liquid` and all four layout templates*
 | Footer visibility — OG | Show everywhere / Hide everywhere / Hide in all partial layouts / Hide in vertical half / Hide in horizontal half / Hide in quadrant | Show everywhere |
 | Footer visibility — X | Same choices as OG | Show everywhere |
 
-The refresh interval configured in `settings.yml` is **30 minutes**. The selected source may have its own update schedule.
+The refresh interval configured in `settings.yml` is **15 minutes**. The selected source may have its own update schedule.
 
 ### Lightning and solar readings
 
@@ -73,4 +74,6 @@ Labels use TRMNL's `l_word` filter and `custom_plugins.*` locale entries. Untran
 
 **Author:** EbonyBirch · [GitHub repository](https://github.com/EbonyBirch/trmnl-tempest-enhanced) · [Contact](mailto:usetrmnl@aomi.pl)
 
-Further reading: [Development and RC fixes](REVIEW_FIXES.md) · [Validation](VALIDATION.md) · [Publishing and maintenance](PUBLISHING.md).
+**License:** [CC BY 4.0](LICENSE); see the licence file for attribution and upstream material.
+
+Further reading: [Development history and review fixes](CHANGELOG.md).
