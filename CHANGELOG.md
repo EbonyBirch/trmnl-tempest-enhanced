@@ -4,6 +4,14 @@ This document records Tempest Enhanced releases, technical fixes, and historical
 
 Older release-candidate notes are preserved for historical reference. Their instructions to rerun checks, warnings about incomplete validation, and descriptions of previous behavior reflect the state of those particular builds—not outstanding requirements or the behavior of the stable release. For current features and installation instructions, see [README.md](README.md).
 
+## v0.42.1 — X landscape single-digit negative temperature hotfix (2026-12-02)
+
+**Source baseline:** v0.42.0. A live X landscape full-screen render at `-6°` exposed an oversized current-temperature digit and a clipped degree sign.
+
+- For rounded current temperatures from `-9°` through `-1°`, reduce X landscape digits from `tera` to `giga` and both the minus and degree signs from `giga` to `mega`.
+- Reduce the upward degree-sign translation for this range from `-0.28em` to `-0.10em` on X landscape; retain the existing OG and other X temperature treatments.
+- X portrait, all three partial layouts, all other temperature ranges, forecast fitting, settings and live-data calculations are unchanged. No debug functionality has been reintroduced.
+
 ## v0.42.0 — Responsive typography and review refinements (2026-12-02)
 
 **Source baseline:** v0.42.0-RC7. All four layout templates are unchanged from RC7; the release removes the temporary debugging settings and synthetic temperature overrides.

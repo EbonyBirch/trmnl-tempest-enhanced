@@ -2,9 +2,9 @@
 
 An enhanced weather display for **TRMNL OG (including OG V2) and TRMNL X**, powered by the official **Tempest Weather Station** plugin. Shows live conditions and a two-day forecast in full-screen and mashup layouts.
 
-**Latest stable release:** v0.42.0
+**Latest stable release:** v0.42.1
 
-Based on v0.42.0-RC7, this release improves readability on TRMNL X in landscape and portrait, refines OG partial layouts, and improves the handling of extreme temperatures and precipitation. The release uses live Tempest data only. See [CHANGELOG.md](CHANGELOG.md) for details.
+v0.42.1 is a targeted hotfix for the X landscape full-screen current temperature between -9° and -1°: smaller digits and affixes, with a reduced upward degree-sign offset to address clipping. All other layouts and temperature ranges retain the v0.42.0 behavior. The underlying v0.42.0 release improves readability on TRMNL X in landscape and portrait, refines OG partial layouts, and improves the handling of extreme temperatures and precipitation. The release uses live Tempest data only. See [CHANGELOG.md](CHANGELOG.md) for details.
 
 ## Features
 
