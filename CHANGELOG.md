@@ -4,6 +4,26 @@ This document records Tempest Enhanced releases, technical fixes, and historical
 
 Older release-candidate notes are preserved for historical reference. Their instructions to rerun checks, warnings about incomplete validation, and descriptions of previous behavior reflect the state of those particular builds—not outstanding requirements or the behavior of the stable release. For current features and installation instructions, see [README.md](README.md).
 
+## v0.43.0 — Partial-layout spacing and readability (2026-12-03)
+
+### Half-horizontal — TRMNL X landscape
+
+- Reduced the secondary temperature and humidity values by one font-size step, leaving their labels and the main temperature unchanged.
+- Reorganized the supplementary readings into a three-row grid with consistent spacing and a reserved optional-reading row. When neither solar nor lightning is displayed, the measurement cluster sits slightly lower instead of jumping upward.
+- Refined today's and tomorrow's forecast positions and their separator spacing to improve vertical balance and footer clearance.
+
+### Half-vertical
+
+- **X landscape:** tightened forecast row spacing and padding to prevent tomorrow's precipitation reading from being obscured by the title bar.
+- **OG:** reduced vertical gaps between measurement and forecast sections to make room for tomorrow's UV and precipitation readings, including when optional weather readings are enabled.
+
+### Quadrant
+
+- **X landscape:** matched solar and lightning typography to the pressure, wind and sunrise/sunset readings, and aligned the measurement rows within a common grid.
+- **OG:** reduced the main temperature from `value--xxlarge` to `value--xlarge` for single-digit negative temperatures and non-negative temperatures below 100°. Other ranges already use `value--xlarge`. Tightened the temperature line height and raised the weather icon to avoid overlap between the condition and measurement rows.
+
+Full-screen layouts, X portrait typography, weather-data processing, localization, settings and the 15-minute refresh interval are unchanged from v0.42.1.
+
 ## v0.42.1 — X landscape single-digit negative temperature hotfix (2026-12-02)
 
 **Source baseline:** v0.42.0. A live X landscape full-screen render at `-6°` exposed an oversized current-temperature digit and a clipped degree sign.

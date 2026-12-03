@@ -100,7 +100,10 @@
 .screen--lg .te-quadrant .te-condition { white-space:normal;overflow-wrap:break-word;max-width:100%; }
 .screen--lg .te-quadrant .te-day-temp { white-space:nowrap; }
 .screen--md .layout.te-quadrant { grid-template-rows:minmax(96px,1fr) 0 auto auto minmax(32px,auto);row-gap:3px; }
-.screen--md .te-quadrant .te-current { min-height:96px;grid-template-columns:103px minmax(0,1fr);column-gap:6px; }
+.screen--md .te-quadrant .te-current { min-height:96px;grid-template-columns:103px minmax(0,1fr);column-gap:6px;grid-template-rows:max-content max-content;align-content:start;row-gap:0; }
+/* OG: tight temperature line box to keep the condition above the measurements. */
+.screen--md .te-quadrant .te-current > .te-temp { line-height:.85; }
+.screen--md .te-quadrant .te-current > .te-weather { top:calc(50% - 8px); }
 .screen--md .te-quadrant .te-current > .te-weather { max-height:90px;object-fit:contain; }
 .screen--md .te-quadrant .te-day { align-content:start;padding-top:2px;row-gap:2px; }
 .screen--md .te-quadrant .te-day-detail { flex-wrap:wrap;gap:1px 20px; }
@@ -108,7 +111,7 @@
 .te-partial .te-condition, .te-partial .te-day-condition,
 .te-partial .te-day-detail { white-space:normal;overflow-wrap:break-word; }
 .te-partial .te-day-title, .te-partial .te-day-temp { margin:0; }
-.screen--lg:not(.screen--portrait) .layout.te-quadrant { grid-template-rows:auto auto auto auto auto;align-content:start;row-gap:4px; }
+.screen--lg:not(.screen--portrait) .layout.te-quadrant { grid-template-rows:auto auto auto auto auto;align-content:start;row-gap:6px; }
 .screen--lg:not(.screen--portrait) .te-quadrant .te-current { min-height:96px;grid-template-columns:112px minmax(0,1fr);grid-template-rows:auto auto;column-gap:8px;align-content:center; }
 .screen--lg:not(.screen--portrait) .te-quadrant .te-current > .te-weather { width:104px;height:104px; }
 .screen--lg:not(.screen--portrait) .te-quadrant .te-forecast { grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto;align-content:start;gap:8px; }
@@ -136,7 +139,19 @@
 .screen--lg .te-quadrant .te-day-temp { justify-self:stretch;min-width:0;text-align:right; }
 .screen--lg:not(.screen--portrait) .te-quadrant .te-metrics > .te-pressure { grid-column:1 / 3; grid-row:2; }
 .screen--lg:not(.screen--portrait) .te-quadrant .te-metrics > .te-wind { grid-column:3 / 5; grid-row:2; }
-.screen--lg:not(.screen--portrait) .te-quadrant .te-sun { grid-column:1 / -1; grid-row:3; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:12px; }
+/* X landscape: supplementary measurements share the same row geometry. */
+.screen--lg:not(.screen--portrait) .te-quadrant .te-sun { display:contents; }
+.screen--lg:not(.screen--portrait) .te-quadrant .te-sun > .te-metric:nth-child(1) { grid-column:1 / 3; grid-row:3; }
+.screen--lg:not(.screen--portrait) .te-quadrant .te-sun > .te-metric:nth-child(2) { grid-column:3 / 5; grid-row:3; }
+.screen--lg:not(.screen--portrait) .te-quadrant .te-extra-both { display:contents; }
+.screen--lg:not(.screen--portrait) .te-quadrant .te-extra-both > .te-solar-reading { grid-column:1 / 3; grid-row:4; }
+.screen--lg:not(.screen--portrait) .te-quadrant .te-extra-both > .te-lightning-reading { grid-column:3 / 5; grid-row:4; }
+.screen--lg:not(.screen--portrait) .te-quadrant .te-pressure,
+.screen--lg:not(.screen--portrait) .te-quadrant .te-wind,
+.screen--lg:not(.screen--portrait) .te-quadrant .te-sun > .te-metric,
+.screen--lg:not(.screen--portrait) .te-quadrant .te-extra:not(.te-extra-both),
+.screen--lg:not(.screen--portrait) .te-quadrant .te-extra-reading { align-self:center; padding:0; line-height:1.25; min-height:1.25em; gap:5px; }
+.screen--lg:not(.screen--portrait) .te-quadrant .te-extra .te-icon { width:1.25em;height:1.25em; }
 .screen--lg:not(.screen--portrait) .te-quadrant .te-extra { grid-column:1 / -1; grid-row:4; }
 .screen--lg:not(.screen--portrait) .te-quadrant .te-forecast { grid-column:1 / -1; grid-row:5; }
 /* Reclaim header space without changing the temperature or icon sizes. */
@@ -145,7 +160,7 @@
 .screen--lg.screen--portrait .te-quadrant .te-day { padding:3px 0; }
 /* Separate the header, supplementary readings and forecast on X landscape. */
 .screen--lg:not(.screen--portrait) .te-quadrant .te-metrics > .te-metric:not(.te-primary-metric) { margin-top:12px; }
-.screen--lg:not(.screen--portrait) .te-quadrant .te-forecast { margin-top:8px; }
+.screen--lg:not(.screen--portrait) .te-quadrant .te-forecast { margin-top:6px; }
 .screen--md .te-quadrant .te-count-space { display:none; }
 /* X landscape forecasts: precipitation follows UV on its own line. */
 .screen--lg:not(.screen--portrait) .te-quadrant .te-day-detail { flex-direction:column;align-items:flex-start;row-gap:4px; }
@@ -165,7 +180,7 @@
 <div class="layout te-partial te-quadrant{{ te_footer_classes }}">
  <div class="te-current">
   <img class="te-weather" src="{{ w.weather_image }}" alt="{{ i18n_conditions }}">
-  <span data-temperature-chars="{{ main_temperature | append: '' | size }}" class="te-temp{% if main_temperature >= 100 or main_temperature <= -10 %} te-temp-wide{% endif %} value {% if main_temperature >= 100 or main_temperature <= -10 %}value--xlarge lg:value--large{% elsif main_temperature >= 10 or main_temperature < 0 %}value--xxlarge lg:value--xlarge{% else %}value--xxlarge lg:value--xxlarge{% endif %}">{{ main_temperature }}°</span>
+  <span data-temperature-chars="{{ main_temperature | append: '' | size }}" class="te-temp{% if main_temperature >= 100 or main_temperature <= -10 %} te-temp-wide{% endif %} value {% if main_temperature >= 100 or main_temperature <= -10 %}value--xlarge lg:value--large{% elsif main_temperature >= 10 or main_temperature < 0 %}value--xlarge lg:value--xlarge{% else %}value--xlarge lg:value--xxlarge{% endif %}">{{ main_temperature }}°</span>
   <span class="te-condition te-condition-fit lg:hidden label label--small lg:label--large" data-value-fit="true">{{ current_conditions }}</span>
   <span class="te-condition te-condition-wrap hidden lg:block label label--small lg:label--large">{{ current_conditions }}</span>
  </div>
@@ -183,16 +198,16 @@
  </div>
  {% if information_below_weather_icon == 'both' %}
  {% if solar_available or lightning_available %}
- <div class="te-extra te-extra-both label label--small lg:label--large lg:portrait:label--base">
+ <div class="te-extra te-extra-both label label--small lg:label--base">
  {% if solar_available %}<span class="te-extra-reading te-solar-reading"><img class="te-icon" src="https://trmnl.com/images/plugins/weather/wi-day-sunny.svg" alt="{{ i18n_solar_radiation }}"><span>{% if solar_radiation != blank %}{{ solar_radiation | round }}{% else %}—{% endif %} W/m² ({% if current_brightness != blank %}{{ current_brightness | round }}{% else %}—{% endif %} lux)</span></span>{% endif %}
  {% if lightning_available %}<span class="te-extra-reading te-lightning-reading"><img class="te-icon" src="https://trmnl.com/images/plugins/weather/wi-lightning.svg" alt="{{ i18n_lightning }}"><span>{{ lightning_last_time }} @ {{ lightning_last_distance }} {{ lightning_distance_units }} ({{ lightning_count_1h }}<span class="te-count-space"> </span>/<span class="te-count-space"> </span>{{ lightning_count_3h }})</span></span>{% endif %}
  </div>
  {% endif %}
  {% else %}
  {% if information_below_weather_icon == 'lightning' and lightning_available %}
- <div class="te-extra label label--small lg:label--large lg:portrait:label--base"><img class="te-icon" src="https://trmnl.com/images/plugins/weather/wi-lightning.svg" alt="{{ i18n_lightning }}"><span>{{ lightning_last_time }} @ {{ lightning_last_distance }} {{ lightning_distance_units }} ({{ lightning_count_1h }}<span class="te-count-space"> </span>/<span class="te-count-space"> </span>{{ lightning_count_3h }})</span></div>
+ <div class="te-extra label label--small lg:label--base"><img class="te-icon" src="https://trmnl.com/images/plugins/weather/wi-lightning.svg" alt="{{ i18n_lightning }}"><span>{{ lightning_last_time }} @ {{ lightning_last_distance }} {{ lightning_distance_units }} ({{ lightning_count_1h }}<span class="te-count-space"> </span>/<span class="te-count-space"> </span>{{ lightning_count_3h }})</span></div>
  {% elsif information_below_weather_icon == 'solar' and solar_available %}
- <div class="te-extra label label--small lg:label--large lg:portrait:label--base"><img class="te-icon" src="https://trmnl.com/images/plugins/weather/wi-day-sunny.svg" alt="{{ i18n_solar_radiation }}"><span>{% if solar_radiation != blank %}{{ solar_radiation | round }}{% else %}—{% endif %} W/m² ({% if current_brightness != blank %}{{ current_brightness | round }}{% else %}—{% endif %} lux)</span></div>
+ <div class="te-extra label label--small lg:label--base"><img class="te-icon" src="https://trmnl.com/images/plugins/weather/wi-day-sunny.svg" alt="{{ i18n_solar_radiation }}"><span>{% if solar_radiation != blank %}{{ solar_radiation | round }}{% else %}—{% endif %} W/m² ({% if current_brightness != blank %}{{ current_brightness | round }}{% else %}—{% endif %} lux)</span></div>
  {% endif %}
  {% endif %}
  <div class="te-forecast te-forecast-row">

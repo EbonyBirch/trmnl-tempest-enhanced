@@ -15,6 +15,17 @@
   {%- assign hide_footer = true -%}
 {%- endif -%}
 
+{%- assign te_has_extra_row = false -%}
+{%- if information_below_weather_icon == 'both' -%}
+  {%- if solar_available or lightning_available -%}
+    {%- assign te_has_extra_row = true -%}
+  {%- endif -%}
+{%- elsif information_below_weather_icon == 'lightning' and lightning_available -%}
+  {%- assign te_has_extra_row = true -%}
+{%- elsif information_below_weather_icon == 'solar' and solar_available -%}
+  {%- assign te_has_extra_row = true -%}
+{%- endif -%}
+
 <style>
 /* Scoped geometry supplements native responsive utilities. */
 .te-partial .te-forecast-row { grid-row:5; }
@@ -130,11 +141,32 @@
 .te-partial .te-condition, .te-partial .te-day-condition,
 .te-partial .te-day-detail { white-space:normal;overflow-wrap:break-word; }
 .te-partial .te-day-title, .te-partial .te-day-temp { margin:0; }
-.screen--lg:not(.screen--portrait) .layout.te-horizontal { grid-template-rows:auto auto auto auto;align-content:center;row-gap:12px; }
+.screen--lg:not(.screen--portrait) .layout.te-horizontal { grid-template-rows:auto auto auto auto;align-content:center;row-gap:4px; }
 .screen--lg:not(.screen--portrait) .te-horizontal .te-current { align-content:center; }
+/* X landscape: keep the supplementary block on a stable three-row rhythm.
+   When solar/lux is absent, reserve the third row and sit the block slightly lower. */
+.screen--lg:not(.screen--portrait) .te-horizontal .te-supplementary {
+  display:grid;
+  grid-column:1;
+  grid-row:2 / 5;
+  grid-template-rows:auto auto auto;
+  row-gap:8px;
+  align-content:start;
+}
+.screen--lg:not(.screen--portrait) .te-horizontal .te-supplementary.te-has-extra { padding-top:4px; }
+.screen--lg:not(.screen--portrait) .te-horizontal .te-supplementary.te-no-extra { padding-top:10px; }
+.screen--lg:not(.screen--portrait) .te-horizontal .te-metrics { grid-row:1; row-gap:4px; }
+.screen--lg:not(.screen--portrait) .te-horizontal .te-sun { grid-row:2; column-gap:12px; margin-top:0; }
+.screen--lg:not(.screen--portrait) .te-horizontal .te-extra { grid-row:3; min-height:28px; }
+.te-horizontal .te-extra-placeholder { display:none; }
+.screen--lg:not(.screen--portrait) .te-horizontal .te-extra-placeholder { display:flex; visibility:hidden; }
 .te-horizontal .te-day { position:relative; }
 .te-horizontal .te-day-separator { position:absolute; top:0; left:0; }
 .te-horizontal .te-day-separator.divider--h { width:100%; }
+/* X landscape: inset today and balance the divider with tomorrow. */
+.screen--lg:not(.screen--portrait) .te-horizontal .te-forecast > .te-day:first-child > * { transform:translateY(8px); }
+.screen--lg:not(.screen--portrait) .te-horizontal .te-forecast > .te-day:last-child > .te-day-separator { top:10px; }
+.screen--lg:not(.screen--portrait) .te-horizontal .te-forecast > .te-day:last-child > :not(.te-day-separator) { transform:translateY(0); }
 .te-horizontal .te-day-separator.divider--v { height:100%; }
 /* Keep optional readings aligned with the pressure/sunrise and wind/sunset columns. */
 .screen--lg.screen--portrait .te-horizontal .te-supplementary > .te-extra { align-self:stretch;justify-content:flex-start; }
@@ -192,10 +224,10 @@
   <span data-temperature-chars="{{ main_temperature | append: '' | size }}" class="te-temp{% if main_temperature >= 100 or main_temperature <= -10 %} te-temp-wide{% endif %} value {% if main_temperature >= 100 or main_temperature <= -10 %}value--large lg:value--xxlarge{% elsif main_temperature >= 10 or main_temperature < 0 %}value--xlarge lg:value--xxxlarge{% else %}value--xlarge lg:value--mega{% endif %}">{{ main_temperature }}°</span>
   <span class="te-condition label label--small lg:label--large lg:portrait:label--xlarge">{{ current_conditions }}</span>
  </div>
- <div class="te-supplementary lg:portrait:flex--col">
+ <div class="te-supplementary lg:portrait:flex--col{% if te_has_extra_row %} te-has-extra{% else %} te-no-extra{% endif %}">
  <div class="te-metrics grid grid--cols-2">
-  <div class="te-metric flex flex--center-y te-primary-metric label label--small lg:label--large lg:portrait:label--large"><span>{{ secondary_temperature_label }}</span><strong class="te-number value value--small lg:value--large lg:portrait:value--large">{{ secondary_temperature_value | round }}°</strong></div>
-  <div class="te-metric flex flex--center-y te-primary-metric label label--small lg:label--large lg:portrait:label--large"><span>{{ i18n_humidity }}</span><strong class="te-number value value--small lg:value--large lg:portrait:value--large">{{ w.humidity }}%</strong></div>
+  <div class="te-metric flex flex--center-y te-primary-metric label label--small lg:label--large lg:portrait:label--large"><span>{{ secondary_temperature_label }}</span><strong class="te-number value value--small lg:value--base lg:portrait:value--large">{{ secondary_temperature_value | round }}°</strong></div>
+  <div class="te-metric flex flex--center-y te-primary-metric label label--small lg:label--large lg:portrait:label--large"><span>{{ i18n_humidity }}</span><strong class="te-number value value--small lg:value--base lg:portrait:value--large">{{ w.humidity }}%</strong></div>
   <div class="te-metric flex flex--center-y label label--small lg:label--large"><img class="te-icon" src="https://trmnl.com/images/plugins/weather/wi-barometer.svg" alt="{{ i18n_pressure }}"><span class="te-number">{{ current_pressure }} {{ pressure_units }}</span>{% if pressure_trend_icon != blank %}<img class="te-icon" src="{{ pressure_trend_icon }}" alt="{{ pressure_trend_alt }}">{% endif %}</div>
   <div class="te-metric flex flex--center-y label label--small lg:label--large"><img class="te-icon" src="https://tempestwx.com/images/Updated/wind-arrow-{{ w.forecast.right_now.wind.direction_cardinal | downcase }}.svg" alt="{{ i18n_wind_direction }}"><span class="te-number">{{ w.forecast.right_now.wind.gust }} {{ w.forecast.right_now.wind.units }}</span></div>
  </div>
@@ -217,6 +249,9 @@
  <div class="te-extra label label--small lg:label--large"><img class="te-icon" src="https://trmnl.com/images/plugins/weather/wi-day-sunny.svg" alt="{{ i18n_solar_radiation }}"><span>{% if solar_radiation != blank %}{{ solar_radiation | round }}{% else %}—{% endif %} W/m² ({% if current_brightness != blank %}{{ current_brightness | round }}{% else %}—{% endif %} lux)</span></div>
  {% endif %}
  {% endif %}
+ {% unless te_has_extra_row %}
+ <div class="te-extra te-extra-placeholder label label--small lg:label--large" aria-hidden="true"></div>
+ {% endunless %}
  </div>
  <div class="te-forecast">
 <div class="te-day">
