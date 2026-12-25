@@ -4,6 +4,10 @@ This document records Tempest Enhanced releases, technical fixes, and historical
 
 Older release-candidate notes are preserved for historical reference. Their instructions to rerun checks, warnings about incomplete validation, and descriptions of previous behavior reflect the state of those particular builds—not outstanding requirements or the behavior of the stable release. For current features and installation instructions, see [README.md](README.md).
 
+## v0.44.0 — Full-screen precipitation icons (2026-12-25)
+
+- Reduced the precipitation icons in both forecast rows on TRMNL OG and X to give rainfall amounts and units more room on one line.
+
 ## v0.43.0 — Partial-layout spacing and readability (2026-12-03)
 
 ### Half-horizontal — TRMNL X landscape
