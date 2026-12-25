@@ -2,9 +2,9 @@
 
 An enhanced weather display for **TRMNL OG (including OG V2) and TRMNL X**, powered by the official **Tempest Weather Station** plugin. Shows live conditions and a two-day forecast in full-screen and mashup layouts.
 
-**Latest stable release:** v0.43.0
+**Latest stable release:** v0.44.0
 
-v0.43.0 refines the partial layouts on TRMNL OG and X, improving forecast and measurement spacing, footer clearance, and secondary temperature and humidity readability. The OG quadrant uses a more compact current-temperature size to avoid overlapping weather conditions and measurements. Full-screen layouts retain the v0.42.1 behavior. See [CHANGELOG.md](CHANGELOG.md) for details.
+v0.44.0 makes small refinement to precipitation icon on full X view so the associated value doesn't wrap on certain value/unit combinations. See [CHANGELOG.md](CHANGELOG.md) for details.
 
 ## Features
 
